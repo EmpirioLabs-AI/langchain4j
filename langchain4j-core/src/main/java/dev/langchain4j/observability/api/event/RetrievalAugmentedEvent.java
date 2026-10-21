@@ -1,7 +1,7 @@
 package dev.langchain4j.observability.api.event;
 
 import dev.langchain4j.Experimental;
-import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.invocation.InvocationContext;
 import dev.langchain4j.observability.event.DefaultRetrievalAugmentedEvent;
 import dev.langchain4j.rag.RetrievalAugmentor;
@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * Invoked after the {@link RetrievalAugmentor} of an AI Service has retrieved the contents that are added to the
- * user message (retrieval-augmented generation). It is fired once per invocation of an AI Service that has a
- * retrieval augmentor, also when nothing was retrieved. It carries the user message given to the retrieval augmentor
+ * chat message (retrieval-augmented generation). It is fired once per invocation of an AI Service that has a
+ * retrieval augmentor, also when nothing was retrieved. It carries the chat message given to the retrieval augmentor
  * and the final contents, after all queries, retrievers, aggregation and re-ranking. To observe each
  * {@link dev.langchain4j.rag.content.retriever.ContentRetriever} call separately, with the query it received, use a
  * {@link dev.langchain4j.rag.content.retriever.listener.ContentRetrieverListener}.
@@ -22,13 +22,14 @@ import java.util.List;
 public interface RetrievalAugmentedEvent extends AiServiceEvent {
 
     /**
-     * Returns the user message given to the {@link RetrievalAugmentor}, before the retrieved contents were added to it.
-     * It is the input of retrieval, not the queries sent to the content retrievers: the retrieval augmentor can
-     * transform it into one or more different queries first.
+     * Returns the chat message given to the {@link RetrievalAugmentor} (see
+     * {@link dev.langchain4j.rag.AugmentationRequest#chatMessage()}), before the retrieved contents were added to it.
+     * In AI Services this is the user message. It is the input of retrieval, not the queries sent to the content
+     * retrievers: the retrieval augmentor can transform it into one or more different queries first.
      *
-     * @return the user message given to the retrieval augmentor, never {@code null}
+     * @return the chat message given to the retrieval augmentor, never {@code null}
      */
-    UserMessage userMessage();
+    ChatMessage chatMessage();
 
     /**
      * Returns the retrieved contents: the same contents that an AI Service method returning {@code Result<...>}
@@ -57,7 +58,7 @@ public interface RetrievalAugmentedEvent extends AiServiceEvent {
      */
     class RetrievalAugmentedEventBuilder extends Builder<RetrievalAugmentedEvent> {
 
-        private UserMessage userMessage;
+        private ChatMessage chatMessage;
         private List<Content> contents;
 
         protected RetrievalAugmentedEventBuilder() {}
@@ -67,7 +68,7 @@ public interface RetrievalAugmentedEvent extends AiServiceEvent {
          */
         protected RetrievalAugmentedEventBuilder(RetrievalAugmentedEvent src) {
             super(src);
-            userMessage(src.userMessage());
+            chatMessage(src.chatMessage());
             contents(src.contents());
         }
 
@@ -80,10 +81,10 @@ public interface RetrievalAugmentedEvent extends AiServiceEvent {
         }
 
         /**
-         * Sets the user message given to the retrieval augmentor.
+         * Sets the chat message given to the retrieval augmentor.
          */
-        public RetrievalAugmentedEventBuilder userMessage(UserMessage userMessage) {
-            this.userMessage = userMessage;
+        public RetrievalAugmentedEventBuilder chatMessage(ChatMessage chatMessage) {
+            this.chatMessage = chatMessage;
             return this;
         }
 
@@ -95,8 +96,8 @@ public interface RetrievalAugmentedEvent extends AiServiceEvent {
             return this;
         }
 
-        public UserMessage userMessage() {
-            return userMessage;
+        public ChatMessage chatMessage() {
+            return chatMessage;
         }
 
         public List<Content> contents() {

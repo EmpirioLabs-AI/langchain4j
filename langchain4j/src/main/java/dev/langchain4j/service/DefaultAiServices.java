@@ -1088,7 +1088,7 @@ class DefaultAiServices<T> extends AiServices<T> {
                             AugmentationResult augmentationResult) {
                         context.eventListenerRegistrar.fireEvent(RetrievalAugmentedEvent.builder()
                                 .invocationContext(invocationContext)
-                                .userMessage(userMessage)
+                                .chatMessage(userMessage)
                                 .contents(augmentationResult.contents())
                                 .build());
                     }

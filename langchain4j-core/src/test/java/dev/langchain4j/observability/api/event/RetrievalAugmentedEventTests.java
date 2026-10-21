@@ -23,14 +23,14 @@ class RetrievalAugmentedEventTests {
         final List<Content> contents = List.of(Content.from("Bookings can be cancelled for free."));
         final RetrievalAugmentedEvent event = RetrievalAugmentedEvent.builder()
                 .invocationContext(INVOCATION_CONTEXT)
-                .userMessage(USER_MESSAGE)
+                .chatMessage(USER_MESSAGE)
                 .contents(contents)
                 .build();
 
         final RetrievalAugmentedEvent copy = event.toBuilder().build();
 
         assertThat(copy.invocationContext()).isEqualTo(INVOCATION_CONTEXT);
-        assertThat(copy.userMessage()).isEqualTo(USER_MESSAGE);
+        assertThat(copy.chatMessage()).isEqualTo(USER_MESSAGE);
         assertThat(copy.contents()).isEqualTo(contents);
         assertThat(copy.eventClass()).isEqualTo(RetrievalAugmentedEvent.class);
     }
@@ -40,7 +40,7 @@ class RetrievalAugmentedEventTests {
         final List<Content> contents = new ArrayList<>(List.of(Content.from("first")));
         final RetrievalAugmentedEvent event = RetrievalAugmentedEvent.builder()
                 .invocationContext(INVOCATION_CONTEXT)
-                .userMessage(USER_MESSAGE)
+                .chatMessage(USER_MESSAGE)
                 .contents(contents)
                 .build();
 
@@ -50,20 +50,20 @@ class RetrievalAugmentedEventTests {
     }
 
     @Test
-    void userMessageIsRequired() {
+    void chatMessageIsRequired() {
         assertThatThrownBy(() -> RetrievalAugmentedEvent.builder()
                         .invocationContext(INVOCATION_CONTEXT)
                         .contents(List.of())
                         .build())
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("userMessage");
+                .hasMessageContaining("chatMessage");
     }
 
     @Test
     void contentsAreRequired() {
         assertThatThrownBy(() -> RetrievalAugmentedEvent.builder()
                         .invocationContext(INVOCATION_CONTEXT)
-                        .userMessage(USER_MESSAGE)
+                        .chatMessage(USER_MESSAGE)
                         .build())
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("contents");

@@ -10,6 +10,7 @@ import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.guardrail.InputGuardrail;
 import dev.langchain4j.guardrail.InputGuardrailRequest;
 import dev.langchain4j.guardrail.InputGuardrailResult;
@@ -109,7 +110,7 @@ class AiServiceInvocationEventsTest {
         assistant.chat("Hello");
 
         assertThat(events(RetrievalAugmentedEvent.class)).singleElement().satisfies(event -> {
-            assertThat(event.userMessage().singleText()).isEqualTo("Hello");
+            assertThat(event.chatMessage()).isEqualTo(UserMessage.from("Hello"));
             assertThat(event.contents())
                     .extracting(content -> content.textSegment().text())
                     .containsExactly("source");
@@ -143,7 +144,7 @@ class AiServiceInvocationEventsTest {
 
         assertThat(events(RetrievalAugmentedEvent.class))
                 .singleElement()
-                .satisfies(event -> assertThat(event.userMessage().singleText()).isEqualTo("Hello"));
+                .satisfies(event -> assertThat(event.chatMessage()).isEqualTo(UserMessage.from("Hello")));
     }
 
     @Test

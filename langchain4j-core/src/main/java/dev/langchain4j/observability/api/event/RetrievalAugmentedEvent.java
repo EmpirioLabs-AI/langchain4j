@@ -1,0 +1,114 @@
+package dev.langchain4j.observability.api.event;
+
+import dev.langchain4j.Experimental;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.invocation.InvocationContext;
+import dev.langchain4j.observability.event.DefaultRetrievalAugmentedEvent;
+import dev.langchain4j.rag.RetrievalAugmentor;
+import dev.langchain4j.rag.content.Content;
+import java.util.List;
+
+/**
+ * Invoked after the {@link RetrievalAugmentor} of an AI Service has retrieved the contents that are added to the
+ * user message (retrieval-augmented generation). It is fired once per invocation of an AI Service that has a
+ * retrieval augmentor, also when nothing was retrieved. It carries the user message given to the retrieval augmentor
+ * and the final contents, after all queries, retrievers, aggregation and re-ranking. To observe each
+ * {@link dev.langchain4j.rag.content.retriever.ContentRetriever} call separately, with the query it received, use a
+ * {@link dev.langchain4j.rag.content.retriever.listener.ContentRetrieverListener}.
+ *
+ * @since 1.23.0
+ */
+@Experimental
+public interface RetrievalAugmentedEvent extends AiServiceEvent {
+
+    /**
+     * Returns the user message given to the {@link RetrievalAugmentor}, before the retrieved contents were added to it.
+     * It is the input of retrieval, not the queries sent to the content retrievers: the retrieval augmentor can
+     * transform it into one or more different queries first.
+     *
+     * @return the user message given to the retrieval augmentor, never {@code null}
+     */
+    UserMessage userMessage();
+
+    /**
+     * Returns the retrieved contents: the same contents that an AI Service method returning {@code Result<...>}
+     * gives as its sources.
+     *
+     * @return the retrieved contents, empty if nothing was retrieved, never {@code null}
+     */
+    List<Content> contents();
+
+    @Override
+    default Class<RetrievalAugmentedEvent> eventClass() {
+        return RetrievalAugmentedEvent.class;
+    }
+
+    @Override
+    default RetrievalAugmentedEventBuilder toBuilder() {
+        return new RetrievalAugmentedEventBuilder(this);
+    }
+
+    static RetrievalAugmentedEventBuilder builder() {
+        return new RetrievalAugmentedEventBuilder();
+    }
+
+    /**
+     * Builder for {@link RetrievalAugmentedEvent} instances.
+     */
+    class RetrievalAugmentedEventBuilder extends Builder<RetrievalAugmentedEvent> {
+
+        private UserMessage userMessage;
+        private List<Content> contents;
+
+        protected RetrievalAugmentedEventBuilder() {}
+
+        /**
+         * Creates a builder initialized from an existing {@link RetrievalAugmentedEvent}.
+         */
+        protected RetrievalAugmentedEventBuilder(RetrievalAugmentedEvent src) {
+            super(src);
+            userMessage(src.userMessage());
+            contents(src.contents());
+        }
+
+        /**
+         * Sets the invocation context.
+         */
+        @Override
+        public RetrievalAugmentedEventBuilder invocationContext(InvocationContext invocationContext) {
+            return (RetrievalAugmentedEventBuilder) super.invocationContext(invocationContext);
+        }
+
+        /**
+         * Sets the user message given to the retrieval augmentor.
+         */
+        public RetrievalAugmentedEventBuilder userMessage(UserMessage userMessage) {
+            this.userMessage = userMessage;
+            return this;
+        }
+
+        /**
+         * Sets the retrieved contents.
+         */
+        public RetrievalAugmentedEventBuilder contents(List<Content> contents) {
+            this.contents = contents;
+            return this;
+        }
+
+        public UserMessage userMessage() {
+            return userMessage;
+        }
+
+        public List<Content> contents() {
+            return contents;
+        }
+
+        /**
+         * Builds a {@link RetrievalAugmentedEvent}.
+         */
+        @Override
+        public RetrievalAugmentedEvent build() {
+            return new DefaultRetrievalAugmentedEvent(this);
+        }
+    }
+}

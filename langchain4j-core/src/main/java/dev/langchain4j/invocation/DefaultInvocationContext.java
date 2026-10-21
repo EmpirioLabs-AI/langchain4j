@@ -9,8 +9,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * The {@link InvocationContext} built by LangChain4j.
+ * <p>
+ * Besides its values, it holds whether the invocation has already reported its end (see {@link InvocationEnd}).
+ * Copies made with {@link #toBuilder()} that keep the same {@link #invocationId()} share this state, so the
+ * invocation reports its end only once, whichever copy is used. A copy with another invocation id, or a context
+ * built from scratch, starts as not ended.
+ *
  * @since 1.6.0
  */
 public class DefaultInvocationContext implements InvocationContext {
@@ -28,6 +36,7 @@ public class DefaultInvocationContext implements InvocationContext {
     private final Map<Class<? extends LangChain4jManaged>, LangChain4jManaged> managedParameters;
     private final Instant timestamp;
     private final dev.langchain4j.spi.CapturedContext capturedContext;
+    private final AtomicBoolean ended;
 
     public DefaultInvocationContext(InvocationContext.Builder builder) {
         this.invocationId = builder.invocationId();
@@ -43,10 +52,17 @@ public class DefaultInvocationContext implements InvocationContext {
         this.managedParameters = builder.managedParameters();
         this.timestamp = builder.timestamp();
         this.capturedContext = builder.capturedContext;
+        this.ended = builder.ended != null && Objects.equals(builder.endedInvocationId, invocationId)
+                ? builder.ended
+                : new AtomicBoolean();
     }
 
     dev.langchain4j.spi.CapturedContext capturedContext() {
         return capturedContext;
+    }
+
+    AtomicBoolean ended() {
+        return ended;
     }
 
     @Override

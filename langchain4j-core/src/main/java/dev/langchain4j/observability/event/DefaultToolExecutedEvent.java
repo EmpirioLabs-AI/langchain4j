@@ -10,6 +10,7 @@ import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.observability.api.event.ToolExecutedEvent;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Default implementation of {@link ToolExecutedEvent}.
@@ -18,10 +19,12 @@ public class DefaultToolExecutedEvent extends AbstractAiServiceEvent implements 
 
     private final ToolExecutionRequest request;
     private final List<Content> resultContents;
+    private final @Nullable Boolean isError;
 
     public DefaultToolExecutedEvent(ToolExecutedEventBuilder builder) {
         super(builder);
         this.request = ensureNotNull(builder.request(), "request");
+        this.isError = builder.isError();
 
         boolean hasResultText = builder.resultText() != null;
         boolean hasResultContents = builder.resultContents() != null && !builder.resultContents().isEmpty();
@@ -56,5 +59,16 @@ public class DefaultToolExecutedEvent extends AbstractAiServiceEvent implements 
     @Experimental
     public List<Content> resultContents() {
         return resultContents;
+    }
+
+    @Override
+    @Experimental
+    public boolean isError() {
+        if (isError == null) {
+            throw new UnsupportedOperationException(
+                    "This ToolExecutedEvent of the tool '%s' does not report whether the tool execution failed: the integration that created it does not set it"
+                            .formatted(request.name()));
+        }
+        return isError;
     }
 }
